@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>¿Para qué sirve diagonalizar? · Álgebra Lineal</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#163835;background:#f6f7f3;font:17px/1.53 "Segoe UI",sans-serif}main,header>div{max-width:1060px;margin:auto;padding:0 4%}header{background:#005e56;color:white;border-bottom:5px solid #e7b448;padding:26px 0}header small{letter-spacing:.08em;color:#e3f2ef;font-weight:600}h1,h2{font-family:Georgia,serif;font-weight:normal;line-height:1.12;margin:.3em 0}h1{font-size:clamp(32px,5vw,49px)}h2{font-size:32px;color:#005e56}nav{display:flex;gap:6px;flex-wrap:wrap;margin:20px 0}button,input,textarea{font:inherit;accent-color:#00766a}button{cursor:pointer;background:white;color:#005e56;border:1px solid #a7c7c1;border-radius:7px;padding:9px 15px;font-weight:600}button:hover{background:#e2f2ef}nav button{flex:1;white-space:nowrap;font-size:15px}button[aria-current],.primary{background:#006c61;color:white;border-color:#006c61}.primary:hover{background:#004e46}.panel{background:white;border:1px solid #d5e0dc;border-radius:13px;padding:clamp(15px,3vw,30px);margin:18px 0}.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between}.math{font:21px/1.6 Cambria,Georgia,serif;text-align:center;padding:12px 0;overflow-wrap:anywhere}.matrix{display:inline-grid;grid-template-columns:repeat(2,auto);gap:0 16px;vertical-align:middle;border-inline:2px solid #007268;border-radius:9px;padding:0 12px;margin:0 4px;line-height:1.4}.line{display:flex;height:42px;border-radius:5px;overflow:hidden;background:#e6eeea;margin:8px 0}.line span{transition:width .25s}.a{background:#007a70}.b{background:#e9b33a}.numbers{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}input[type=range],textarea{width:100%}textarea{padding:10px;border:1px solid #7fa69e;border-radius:6px}label{display:block;margin:10px 0}fieldset{border:0;padding:0;margin:20px 0 0}legend{font-weight:650;padding:0}fieldset label{cursor:pointer;padding:9px 13px;background:#f5f8f6;border-radius:5px}input[type=radio]{margin-right:10px}.note{border-left:4px solid #daa12b;background:#fffaea;padding:13px 17px;margin-top:14px}.note:empty{display:none}p{margin:10px 0}footer{margin:20px 0 45px}output{font-weight:bold;color:#00665d}.actions{display:flex;flex-wrap:wrap;gap:9px}table{width:100%;border-collapse:collapse;text-align:center}th,td{padding:7px;border-bottom:1px solid #d3e2dd}th{color:#00665c}abbr{text-decoration:none}button:disabled{opacity:.52;cursor:default}summary{cursor:pointer;color:#00665c;font-weight:600}details{margin-top:16px}small{font-size:14px}section[hidden]{display:none}@media(max-width:580px){body{font-size:16px}nav button{flex:1 1 43%;padding:8px 3px}.numbers{font-size:16px}.math{font-size:18px}td,th{padding:5px 2px}h2{font-size:26px}}
+</style></head>
+<body><header><div><small>ÁLGEBRA LINEAL · INGENIERÍA INFORMÁTICA</small><h1>¿Para qué sirve diagonalizar?</h1></div></header>
+<main><nav aria-label="Etapas"><button>1. Predecir</button><button>2. Cambiar de base</button><button>3. Dar el salto</button><button>4. Poner a prueba</button></nav>
+<section>
+<h2>Dos servidores y una regla de reparto</h2>
+<p>Dos servidores se reparten 100 unidades de trabajo. Cada minuto, ambos envían al otro el 25 % de la carga que tenían al comenzar ese minuto. Los intercambios son simultáneos.</p>
+<div class="panel">
+<div class="numbers row"><span id="left"></span><span id="right"></span></div>
+<div class="line" aria-hidden="true"><span class="a"></span><span class="b"></span></div>
+<div class="row"><strong id="time"></strong><div class="actions"><button id="restart">Volver al inicio</button><button id="step" class="primary" disabled>Avanzar un minuto</button></div></div>
+<p id="calc" aria-live="polite"></p>
+<div class="quiz"></div>
+</div>
+<p>Escribe el reparto como una columna x con las cargas de los servidores 1 y 2, en ese orden. Un minuto equivale a multiplicar por A.</p>
+<div class="math">x<sub>n+1</sub> = A x<sub>n</sub> &emsp; A = <span class="matrix"><span>¾</span><span>¼</span><span>¼</span><span>¾</span></span></div>
+</section>
+<section hidden>
+<h2>¿Qué direcciones conserva A?</h2>
+<p>Piensa en dos cambios posibles. Puedes añadir la misma carga a ambos servidores o trasladar carga de uno al otro. Prueba los dos vectores. Una entrada negativa representa una disminución.</p>
+<div class="panel"><div class="actions"><button id="plus">u = (1, 1)</button><button id="minus">v = (1, −1)</button><button id="other">w = (1, 0)</button></div>
+<div id="product" class="math" aria-live="polite">Elige un vector para calcular su imagen.</div>
+<div class="quiz"></div></div>
+<div id="basis" hidden>
+<p>Usa u y v como columnas de P. La misma transformación tiene dos representaciones, según las coordenadas que elijas.</p>
+<div class="math">P = <span class="matrix"><span>1</span><span>1</span><span>1</span><span>−1</span></span> &emsp; D = P⁻¹AP = <span class="matrix"><span>1</span><span>0</span><span>0</span><span>½</span></span></div>
+<label for="load">Carga inicial del servidor 1 &nbsp; <output id="initial"></output></label><input id="load" type="range" min="0" max="100" step="2" value="80">
+<div class="math" id="split"></div><p id="after"></p>
+<p>Prueba con 50 y luego con 20. ¿Qué significa que el coeficiente de v sea cero? ¿Y que sea negativo?</p>
+<details><summary>Contrastar mi interpretación</summary><p>El coeficiente de u es la media de las dos cargas. El de v es la mitad de la diferencia. Si vale cero hay equilibrio. Si es negativo, el segundo servidor tiene más carga.</p></details></div>
+</section>
+<section hidden>
+<h2>¿Y dentro de cien minutos?</h2>
+<p>Volvemos al reparto (80, 20). Sus coordenadas en la base propia son (50, 30). La primera permanece fija y la segunda se multiplica por ½ en cada paso.</p>
+<div class="panel"><div class="quiz"></div>
+<div id="jump" hidden>
+<label for="minute">Minuto &nbsp;<output id="n"></output></label><input id="minute" type="range" min="0" max="100" value="3">
+<div class="math">Aⁿx₀ = PDⁿP⁻¹x₀ = 50u + 30 · (½)ⁿ v</div>
+<table><thead><tr><th>Minuto</th><th>Base propia</th><th>Servidores</th></tr></thead><tbody id="results"></tbody></table>
+<p id="gap" class="note" aria-live="polite"></p>
+<p>Aplicar A cien veces requiere cien actualizaciones sucesivas. Con la base propia basta elevar cada valor propio a la potencia deseada y recombinar los dos vectores. Puedes reutilizar la misma base para cualquier reparto inicial.</p>
+</div></div>
+<details><summary>¿Por qué desaparecen las matrices intermedias?</summary><div class="math">A² = PD P⁻¹ P D P⁻¹ = P D² P⁻¹</div><p>El producto central P⁻¹P es la identidad. Al repetir el argumento quedan tres acciones, leídas de derecha a izquierda. P⁻¹ cambia las coordenadas, Dⁿ actualiza cada componente por separado y P recupera las cargas.</p></details>
+</section>
+<section hidden>
+<h2>¿Diagonalizar garantiza el equilibrio?</h2>
+<p>Ahora cada servidor envía una fracción p de su carga. Se mantienen los vectores propios u y v. Los valores propios pasan a ser 1 y 1 − 2p.</p>
+<div class="panel"><div class="quiz"></div>
+<div id="experiment" hidden>
+<label for="rate">Porcentaje que envía cada servidor &nbsp;<output id="pct"></output></label><input id="rate" type="range" min="0" max="100" step="5" value="75">
+<p id="lambda"></p>
+<div id="trajectory"></div>
+<p id="reason" class="note"></p>
+</div></div>
+<label for="reflection"><strong>Conclusión para entregar</strong></label>
+<p>Compara los intercambios del 25 %, 75 % y 100 %. ¿En qué se parecen los dos primeros? ¿Qué cambia al pasar al tercero? Explica con tus palabras qué información aportan los vectores propios y qué información aportan los valores propios.</p>
+<textarea id="reflection" rows="5" placeholder="En la base propia, la carga media…"></textarea>
+<div class="actions"><button id="save">Descargar mi respuesta (.txt)</button></div>
+<details><summary>Revisar mi razonamiento</summary><p>Con el 25 % y el 75 %, el desequilibrio se reduce a la mitad en valor absoluto cada minuto. Con el 75 % también cambia de signo. Al intercambiar el 100 %, los servidores se turnan indefinidamente entre 80 y 20. La matriz sigue siendo diagonalizable, pero el valor propio −1 mantiene la magnitud del desequilibrio.</p><p>Los vectores propios identifican las direcciones que evolucionan por separado. Sus valores propios indican cuánto cambia cada componente y si invierte su sentido.</p></details>
+</section>
+<footer class="row"><button id="back">← Anterior</button><button id="next" class="primary">Continuar →</button></footer></main>
+<script>
+const $=id=>document.getElementById(id);
+const sections=[...document.querySelectorAll('section')],tabs=[...document.querySelectorAll('nav button')];
+let current=0;
+function show(i){
+ current=i;
+ sections.forEach((s,j)=>{s.hidden=j!==i;tabs[j].toggleAttribute('aria-current',j===i);if(j===i)tabs[j].setAttribute('aria-current','step')});
+ $('back').disabled=i===0;$('next').hidden=i===3;window.scrollTo(0,0);
+}
+tabs.forEach((button,i)=>button.onclick=()=>show(i));
+$('back').onclick=()=>show(current-1);$('next').onclick=()=>show(current+1);show(0);
+const questions=[
+ ['Antes de avanzar, ¿qué reparto esperas tras un minuto?',['(60, 40)','(65, 35)','(50, 50)'],1,
+ ['Has contado el trabajo que sale del primero. ¿Cuánto recibe a cambio?','El primero cede 20 y recibe 5. Ahora avanza varios minutos y observa qué pasa con la diferencia.','Para igualar ambas cargas en un solo paso tendrían que intercambiar el 50 %. Prueba a calcular las dos transferencias.']],
+ ['¿Qué par permite describir A con una matriz diagonal?',['u y w','v y w','u y v'],2,
+ ['La imagen de w tiene segunda componente distinta de cero. ¿Puede ser múltiplo de w?','Comprueba si w y Aw están en la misma recta.','Au = u y Av = ½v. Son independientes y cada uno conserva su dirección. Por eso sus coordenadas evolucionan por separado.']],
+ ['¿Puede el reparto ser exactamente (50, 50) en el minuto 100?',['Sí, porque el desequilibrio se redondea a cero.','No, porque 30 · (½)¹⁰⁰ sigue siendo positivo.','Sí, porque el valor propio 1 fija cualquier reparto.'],1,
+ ['Que una pantalla muestre 50,00 en ambos casos puede ser efecto del redondeo.','Exacto. El equilibrio es el límite. El desequilibrio inicial sigue dejando una diferencia positiva en cada minuto finito.','El valor propio 1 fija la componente en la dirección u. ¿Qué pasa con la componente en la dirección v?']],
+ ['Con el reparto inicial (80, 20), ¿qué ocurrirá si intercambian el 75 %?',['Se alternará el servidor más cargado y se acercarán al equilibrio.','Se alejarán cada vez más del equilibrio.','Intercambiarán sus cargas completas en cada paso.'],0,
+ ['El segundo valor propio es −½. Su signo invierte el desequilibrio y su módulo lo reduce. Prueba ahora con el 100 %.','Comprueba el valor absoluto de 1 − 2p. ¿Es mayor que 1?','Para intercambiar las cargas completas, el segundo valor propio tendría que ser −1.']]
+];
+document.querySelectorAll('.quiz').forEach((box,i)=>{
+ const [prompt,options,correct,feedback]=questions[i];
+ box.innerHTML='<fieldset><legend>'+prompt+'</legend>'+options.map((opt,j)=>'<label><input type="radio" name="q'+i+'" value="'+j+'">'+opt+'</label>').join('')+'</fieldset><div class="note" role="status"></div>';
+ box.onchange=e=>{
+  const j=Number(e.target.value);
+  box.lastElementChild.textContent=feedback[j];
+  if(i===0){
+   $('step').disabled=minute===10;
+   if(!minute)$('calc').textContent='Predicción registrada.';
+  }
+  else $(['','basis','jump','experiment'][i]).hidden=j!==correct;
+ };
+});
+const fmt=x=>x.toLocaleString('es-ES',{maximumFractionDigits:5});
+let minute=0;
+function update(){
+ const a=50+30*2**(-minute);
+ $('left').textContent='Servidor 1 · '+fmt(a);
+ $('right').textContent='Servidor 2 · '+fmt(100-a);
+ document.querySelector('.a').style.width=a+'%';document.querySelector('.b').style.width=(100-a)+'%';
+ $('time').textContent='Minuto '+minute;
+ $('calc').textContent=minute===0?'Elige una predicción para activar el primer paso.':'Diferencia de carga: '+fmt(2*a-100)+' unidades. Total: 100.';
+ if(minute===10)$('calc').textContent+=' Explora plazos más largos en «Dar el salto».';
+ $('step').disabled=minute===10||!document.querySelector('[name=q0]:checked');
+}
+$('step').onclick=()=>{minute++;update()};$('restart').onclick=()=>{minute=0;update();$('calc').textContent='Reparto inicial.'};update();
+['plus','minus','other'].forEach((id,i)=>$(id).onclick=()=>{$('product').textContent=['A(1, 1)ᵀ = (1, 1)ᵀ = u','A(1, −1)ᵀ = (½, −½)ᵀ = ½v','A(1, 0)ᵀ = (¾, ¼)ᵀ'][i]});
+function split(){
+ const a=Number($('load').value),d=a-50;
+ $('initial').textContent=a;
+ $('split').textContent='('+a+', '+(100-a)+') = 50u '+(d<0?'− ':'+ ')+Math.abs(d)+'v';
+ $('after').textContent='Un minuto después, las coordenadas en la base propia son (50, '+fmt(d/2)+') y las cargas son ('+fmt(50+d/2)+', '+fmt(50-d/2)+').';
+}
+$('load').oninput=split;split();
+function jump(){
+ const n=Number($('minute').value);$('n').textContent=n;
+ $('results').innerHTML=[...new Set([0,1,2,n])].sort((a,b)=>a-b).map(i=>{
+ const d=30*2**(-i);
+ return '<tr><td>'+i+'</td><td>(50; '+(i>20?'30/2<sup>'+i+'</sup>':fmt(d))+')</td><td>('+fmt(50+d)+'; '+fmt(50-d)+')</td></tr>';
+ }).join('');
+ $('gap').textContent='Diferencia exacta en el minuto '+n+': 60/2ⁿ = 60/2^'+n+'. La tabla muestra hasta cinco decimales.';
+}
+$('minute').oninput=jump;jump();
+function experiment(){
+ const pct=Number($('rate').value),lambda=1-pct/50;
+ $('pct').textContent=pct+' %';$('lambda').textContent='Valor propio asociado a v: '+fmt(lambda)+'. Carga del servidor 1 en los primeros minutos.';
+ $('trajectory').innerHTML=Array.from({length:7},(_,i)=>{
+ const a=50+30*lambda**i;
+ return '<div style="display:grid;grid-template-columns:48px 1fr 85px;align-items:center;gap:8px"><small>n = '+i+'</small><div style="background:#edf1ed;position:relative"><div style="background:#00776a;height:17px;width:'+a+'%"></div><span style="position:absolute;left:50%;top:-2px;height:21px;border-left:3px solid #dba623"></span></div><small>'+fmt(a)+'</small></div>';
+ }).join('');
+ $('reason').textContent='La marca dorada indica 50. '+(pct===0?'Cada servidor conserva su carga.':pct===100?'Las cargas se intercambian sin acercarse.':pct===50?'El equilibrio se alcanza en un solo paso.':pct<50?'El primero sigue siendo el más cargado y se acerca a 50.':'La carga oscila alrededor de 50 y se acerca al equilibrio.');
+}
+$('rate').oninput=experiment;experiment();
+$('save').onclick=()=>{
+ const answer=$('reflection').value.trim();
+ if(!answer){$('reflection').required=true;$('reflection').reportValidity();return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFFDiagonalización y reparto de carga\n\n'+answer],{type:'text/plain;charset=utf-8'}));a.download='Mi_reflexion.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+</script></body></html>
